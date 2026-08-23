@@ -31,6 +31,9 @@ import {
 const PORT =
   Number(process.env.PORT) || 4021;
 
+const HOST =
+  process.env.HOST || "0.0.0.0";
+
 const FRONTEND_ORIGIN =
   process.env.FRONTEND_ORIGIN ||
   "http://localhost:5173";
@@ -920,6 +923,8 @@ product manager and venture analyst.
 
 Generate five realistic and high-potential
 business ideas based on the information below.
+Generate five realistic and high-potential
+business ideas based on the information below.
 
 INTEREST / INDUSTRY:
 ${interest}
@@ -1739,6 +1744,9 @@ serve(
 
     port:
       PORT,
+
+    hostname:
+      HOST,
   },
 
   () => {
@@ -1758,11 +1766,11 @@ serve(
     );
 
     console.log(
-      `Server: http://127.0.0.1:${PORT}`
+      `Server: http://${HOST}:${PORT}`
     );
 
     console.log(
-      `Health: http://127.0.0.1:${PORT}/health`
+      `Health: http://${HOST}:${PORT}/health`
     );
 
     console.log(

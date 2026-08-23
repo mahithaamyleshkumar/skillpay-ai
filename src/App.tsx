@@ -4,10 +4,11 @@ import {
   Routes,
 } from "react-router";
 
+import Landing from "./pages/Landing";
+
 import DashboardLayout from "./layouts/DashboardLayout";
 
 import Dashboard from "./pages/Dashboard";
-
 import Services from "./pages/Services";
 import Payments from "./pages/Payments";
 import Activity from "./pages/Activity";
@@ -18,34 +19,25 @@ import MarketingStrategy from "./pages/MarketingStrategy";
 import BusinessIdeas from "./pages/services/BusinessIdeas";
 import SocialContent from "./pages/services/SocialContent";
 import WebsiteBlueprint from "./pages/services/WebsiteBlueprint";
-import Landing from "./pages/Landing";
+
+import SkillPayAgent from "./pages/SkillPayAgent";
 
 export default function App() {
   return (
     <Routes>
 
       {/* =====================================================
-          ROOT
+          LANDING PAGE
       ===================================================== */}
-
-<Route
-  path="/"
-  element={<Landing />}
-/>
-
 
       <Route
         path="/"
-        element={
-          <Navigate
-            to="/dashboard"
-            replace
-          />
-        }
+        element={<Landing />}
       />
 
+
       {/* =====================================================
-          DASHBOARD LAYOUT
+          DASHBOARD
       ===================================================== */}
 
       <Route
@@ -53,12 +45,15 @@ export default function App() {
         element={<DashboardLayout />}
       >
 
-        {/* Dashboard */}
+        {/* -------------------------------------------------
+            DASHBOARD HOME
+        ------------------------------------------------- */}
 
         <Route
           index
           element={<Dashboard />}
         />
+
 
         {/* =================================================
             AI SERVICES
@@ -69,33 +64,36 @@ export default function App() {
           element={<Services />}
         />
 
-        {/* Marketing Strategy */}
-
         <Route
           path="services/marketing"
           element={<MarketingStrategy />}
         />
-
-        {/* Business Ideas */}
 
         <Route
           path="services/business"
           element={<BusinessIdeas />}
         />
 
-        {/* Social Content */}
-
         <Route
           path="services/social"
           element={<SocialContent />}
         />
 
-        {/* Website Blueprint */}
-
         <Route
           path="services/website"
           element={<WebsiteBlueprint />}
         />
+
+
+        {/* =================================================
+            SKILLPAY AGENT
+        ================================================= */}
+
+        <Route
+          path="agent"
+          element={<SkillPayAgent />}
+        />
+
 
         {/* =================================================
             PAYMENTS
@@ -106,6 +104,7 @@ export default function App() {
           element={<Payments />}
         />
 
+
         {/* =================================================
             ACTIVITY
         ================================================= */}
@@ -115,6 +114,7 @@ export default function App() {
           element={<Activity />}
         />
 
+
         {/* =================================================
             AI HISTORY
         ================================================= */}
@@ -123,6 +123,7 @@ export default function App() {
           path="history"
           element={<AIHistory />}
         />
+
 
         {/* =================================================
             SETTINGS
@@ -135,6 +136,7 @@ export default function App() {
 
       </Route>
 
+
       {/* =====================================================
           FALLBACK
       ===================================================== */}
@@ -143,7 +145,7 @@ export default function App() {
         path="*"
         element={
           <Navigate
-            to="/dashboard"
+            to="/"
             replace
           />
         }

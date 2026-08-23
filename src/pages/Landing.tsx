@@ -1,5 +1,6 @@
 import Navbar from "../components/landing/Navbar";
 import Hero from "../components/landing/Hero";
+import AboutSkillPay from "../components/landing/AboutSkillPay";
 import HowItWorks from "../components/landing/HowItWorks";
 import ServicesPreview from "../components/landing/ServicesPreview";
 import CareerServices from "../components/landing/CareerServices";
@@ -7,35 +8,58 @@ import CareerServices from "../components/landing/CareerServices";
 function Landing() {
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#050505] text-white">
-      {/* Navigation */}
+
+      {/* =====================================================
+          NAVIGATION
+      ===================================================== */}
       <Navbar />
 
-      {/* Hero */}
+      {/* =====================================================
+          HERO
+      ===================================================== */}
       <section id="home">
         <Hero />
       </section>
 
-      {/* How SkillPay works */}
+      {/* =====================================================
+          ABOUT SKILLPAY AI
+      ===================================================== */}
+      <section id="about">
+        <AboutSkillPay />
+      </section>
+
+      {/* =====================================================
+          HOW SKILLPAY WORKS
+      ===================================================== */}
       <section id="how-it-works">
         <HowItWorks />
       </section>
 
-      {/* AI Services */}
+      {/* =====================================================
+          AI SERVICES
+      ===================================================== */}
       <section id="services">
         <ServicesPreview />
       </section>
 
-      {/* Career / additional services */}
+      {/* =====================================================
+          CAREER / ADDITIONAL SERVICES
+      ===================================================== */}
       <section id="career">
         <CareerServices />
       </section>
 
-      {/* Footer */}
+      {/* =====================================================
+          FOOTER
+      ===================================================== */}
       <footer className="border-t border-white/10 bg-[#050505] px-6 py-10">
+
         <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          
+
+          {/* Brand */}
           <div>
             <div className="flex items-center gap-3">
+
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white font-bold text-black">
                 S
               </div>
@@ -43,6 +67,7 @@ function Landing() {
               <span className="text-lg font-semibold">
                 SkillPay AI
               </span>
+
             </div>
 
             <p className="mt-3 max-w-md text-sm leading-6 text-zinc-500">
@@ -51,12 +76,21 @@ function Landing() {
             </p>
           </div>
 
+          {/* Footer Navigation */}
           <div className="flex flex-wrap gap-5 text-sm text-zinc-500">
+
             <a
               href="#home"
               className="transition hover:text-white"
             >
               Home
+            </a>
+
+            <a
+              href="#about"
+              className="transition hover:text-white"
+            >
+              About
             </a>
 
             <a
@@ -79,11 +113,15 @@ function Landing() {
             >
               Dashboard
             </a>
+
           </div>
         </div>
 
+        {/* Copyright */}
         <div className="mx-auto mt-8 max-w-7xl border-t border-white/5 pt-6 text-xs text-zinc-600">
+
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+
             <span>
               © {new Date().getFullYear()} SkillPay AI
             </span>
@@ -91,9 +129,13 @@ function Landing() {
             <span>
               x402 × Algorand × AI
             </span>
+
           </div>
+
         </div>
+
       </footer>
+
     </main>
   );
 }

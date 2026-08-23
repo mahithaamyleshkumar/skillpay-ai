@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
   Sparkles,
+  Bot,
   CreditCard,
   Activity,
   History,
@@ -8,7 +9,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 
 const navigation = [
   {
@@ -22,9 +23,10 @@ const navigation = [
     icon: Sparkles,
   },
   {
-    name: "AI History",
-    path: "/dashboard/history",
-    icon: History,
+    name: "SkillPay Agent",
+    path: "/dashboard/agent",
+    icon: Bot,
+    badge: "AI",
   },
   {
     name: "Payments",
@@ -37,79 +39,153 @@ const navigation = [
     icon: Activity,
   },
   {
-    name: "Settings",
-    path: "/dashboard/settings",
-    icon: Settings,
+    name: "AI History",
+    path: "/dashboard/history",
+    icon: History,
   },
 ];
 
 function Sidebar() {
+  const navigate = useNavigate();
+
   return (
     <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 border-r border-white/10 bg-[#080808] md:block">
 
       <div className="flex h-full flex-col">
 
+        {/* =================================================
+            BRAND
+        ================================================= */}
+
         <div className="flex h-16 items-center border-b border-white/10 px-6">
 
-          <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() =>
+              navigate("/dashboard")
+            }
+            className="flex items-center gap-3"
+          >
 
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white font-bold text-black">
               S
             </div>
 
-            <span className="font-semibold">
+            <span className="font-semibold text-white">
               SkillPay AI
             </span>
 
-          </div>
+          </button>
 
         </div>
 
-        <nav className="flex-1 space-y-1 p-4">
+        {/* =================================================
+            NAVIGATION
+        ================================================= */}
+
+        <nav className="flex-1 space-y-1 overflow-y-auto p-4">
 
           <p className="mb-3 px-3 text-xs font-medium uppercase tracking-wider text-zinc-600">
             Workspace
           </p>
 
-          {navigation.map(
-            (item) => {
-              const Icon =
-                item.icon;
+          {navigation.map((item) => {
 
-              return (
-                <NavLink
-                  key={item.name}
-                  to={item.path}
-                  className={({
-                    isActive,
-                  }) =>
-                    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
-                      isActive
-                        ? "bg-white/10 text-white"
-                        : "text-zinc-500 hover:bg-white/5 hover:text-zinc-200"
-                    }`
-                  }
-                >
-                  <Icon size={18} />
+            const Icon = item.icon;
 
-                  {item.name}
-                </NavLink>
-              );
-            }
-          )}
+            return (
+              <NavLink
+                key={item.name}
+                to={item.path}
+                end={
+                  item.path ===
+                  "/dashboard"
+                }
+                className={({ isActive }) =>
+                  [
+                    "group flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition-all duration-200",
+                    isActive
+                      ? "bg-white/[0.07] text-white"
+                      : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200",
+                  ].join(" ")
+                }
+              >
+
+                {({ isActive }) => (
+                  <>
+
+                    <Icon
+                      size={17}
+                      className={
+                        isActive
+                          ? "text-violet-400"
+                          : "text-zinc-600 group-hover:text-zinc-300"
+                      }
+                    />
+
+                    <span className="flex-1">
+                      {item.name}
+                    </span>
+
+                    {item.badge && (
+                      <span className="rounded-full border border-violet-400/20 bg-violet-400/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-violet-300">
+                        {item.badge}
+                      </span>
+                    )}
+
+                  </>
+                )}
+
+              </NavLink>
+            );
+          })}
 
         </nav>
 
+        {/* =================================================
+            BOTTOM NAVIGATION
+        ================================================= */}
+
         <div className="border-t border-white/10 p-4">
 
-          <a
-            href="/"
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-500 transition hover:bg-white/5 hover:text-white"
+          <NavLink
+            to="/dashboard/settings"
+            className={({ isActive }) =>
+              [
+                "group flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition",
+                isActive
+                  ? "bg-white/[0.07] text-white"
+                  : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200",
+              ].join(" ")
+            }
           >
-            <ArrowLeft size={18} />
 
-            Back to website
-          </a>
+            <Settings
+              size={17}
+              className="text-zinc-600 group-hover:text-zinc-300"
+            />
+
+            <span>
+              Settings
+            </span>
+
+          </NavLink>
+
+          <button
+            type="button"
+            onClick={() =>
+              navigate("/")
+            }
+            className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-zinc-500 transition hover:bg-white/[0.04] hover:text-zinc-200"
+          >
+
+            <ArrowLeft size={17} />
+
+            <span>
+              Back to Home
+            </span>
+
+          </button>
 
         </div>
 

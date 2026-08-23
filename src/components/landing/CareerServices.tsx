@@ -3,7 +3,7 @@ import {
   Target,
   Mic2,
   Map,
-  ArrowUpRight,
+  Clock3,
 } from "lucide-react";
 
 const careerServices = [
@@ -41,59 +41,101 @@ function CareerServices() {
     >
       <div className="mx-auto max-w-7xl">
 
-        {/* Section heading */}
+        {/* =====================================================
+            SECTION HEADING
+        ===================================================== */}
+
         <div className="max-w-2xl">
-          <p className="text-sm font-medium uppercase tracking-[0.25em] text-violet-400">
-            Career Intelligence
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="text-sm font-medium uppercase tracking-[0.25em] text-violet-400">
+              Career Intelligence
+            </p>
+
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/20 bg-violet-400/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-300">
+              <Clock3 size={11} />
+              Coming Soon
+            </span>
+          </div>
 
           <h2 className="mt-4 text-4xl font-semibold tracking-tight text-white md:text-5xl">
             Build skills.
             <br />
+
             <span className="text-zinc-500">
               Build your future.
             </span>
           </h2>
 
           <p className="mt-6 text-lg leading-8 text-zinc-400">
-            SkillPay AI also helps students and professionals
+            SkillPay AI will also help students and professionals
             understand their career path, prepare for opportunities,
             and make smarter learning decisions.
           </p>
         </div>
 
-        {/* Cards */}
+        {/* =====================================================
+            CAREER SERVICES
+        ===================================================== */}
+
         <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
           {careerServices.map((service) => {
             const Icon = service.icon;
 
             return (
               <div
                 key={service.title}
-                className="group rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.04]"
+                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition duration-300 hover:-translate-y-1 hover:border-violet-400/20 hover:bg-white/[0.04]"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+
+                {/* Subtle coming-soon glow */}
+                <div className="pointer-events-none absolute -right-16 -top-16 h-32 w-32 rounded-full bg-violet-500/5 blur-3xl transition duration-500 group-hover:bg-violet-500/10" />
+
+                {/* Icon */}
+                <div className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5">
                   <Icon
                     size={19}
                     className="text-zinc-300 transition group-hover:text-violet-400"
                   />
                 </div>
 
-                <h3 className="mt-6 text-lg font-semibold text-white">
+                {/* Title */}
+                <h3 className="relative mt-6 text-lg font-semibold text-white">
                   {service.title}
                 </h3>
 
-                <p className="mt-3 text-sm leading-6 text-zinc-500">
+                {/* Description */}
+                <p className="relative mt-3 text-sm leading-6 text-zinc-500">
                   {service.description}
                 </p>
 
-                <button className="mt-6 flex items-center gap-2 text-sm font-medium text-zinc-300 transition group-hover:text-white">
-                  Explore
-                  <ArrowUpRight size={15} />
-                </button>
+                {/* Coming Soon */}
+                <div className="relative mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-zinc-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-violet-400/70" />
+                  Coming Soon
+                </div>
+
               </div>
             );
           })}
+
+        </div>
+
+        {/* =====================================================
+            FUTURE VISION
+        ===================================================== */}
+
+        <div className="mt-12 rounded-2xl border border-white/10 bg-white/[0.02] px-6 py-8 text-center sm:px-10">
+
+          <p className="text-sm font-medium text-zinc-400">
+            Career Intelligence is part of our next phase.
+          </p>
+
+          <p className="mt-2 text-sm text-zinc-600">
+            Personalized career guidance, skill analysis,
+            interview preparation and learning roadmaps.
+          </p>
+
         </div>
 
       </div>

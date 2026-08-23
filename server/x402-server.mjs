@@ -34,10 +34,6 @@ const PORT =
 const HOST =
   process.env.HOST || "0.0.0.0";
 
-const FRONTEND_ORIGIN =
-  process.env.FRONTEND_ORIGIN ||
-  "http://localhost:5173";
-
 const PRICE =
   process.env.MARKETING_PRICE_USDC ||
   "0.01";
@@ -61,22 +57,64 @@ const INDEXER_URL =
   "https://testnet-idx.algonode.cloud";
 
 /* =====================================================
+   CORS ORIGINS
+===================================================== */
+
+/*
+ * The backend supports:
+ *
+ * 1. Local development
+ * 2. Current Vercel deployment
+ * 3. Permanent Vercel domain
+ *
+ * FRONTEND_ORIGIN can contain additional comma-separated
+ * origins from Render or local .env.
+ */
+
+const DEFAULT_FRONTEND_ORIGINS = [
+  "http://localhost:5173",
+  "https://skillpay-omvhhna6e-akmv.vercel.app",
+  "https://skillpay-ai.vercel.app",
+];
+
+const ENV_FRONTEND_ORIGINS =
+  (
+    process.env.FRONTEND_ORIGIN ||
+    ""
+  )
+    .split(",")
+    .map(
+      (origin) =>
+        origin.trim()
+    )
+    .filter(Boolean);
+
+const FRONTEND_ORIGINS = [
+  ...new Set([
+    ...DEFAULT_FRONTEND_ORIGINS,
+    ...ENV_FRONTEND_ORIGINS,
+  ]),
+];
+
+/* =====================================================
    VALIDATION
 ===================================================== */
 
 if (!RECEIVER_ADDRESS) {
+  console.error("");
   console.error(
-    "ERROR: SKILLPAY_RECEIVER_ADDRESS is missing from .env"
+    "ERROR: SKILLPAY_RECEIVER_ADDRESS is missing."
   );
-
+  console.error("");
   process.exit(1);
 }
 
 if (!process.env.GEMINI_API_KEY) {
+  console.error("");
   console.error(
-    "ERROR: GEMINI_API_KEY is missing from .env"
+    "ERROR: GEMINI_API_KEY is missing."
   );
-
+  console.error("");
   process.exit(1);
 }
 
@@ -91,7 +129,7 @@ const ai =
   });
 
 /* =====================================================
-   FACILITATOR
+   GOPLAUSIBLE FACILITATOR
 ===================================================== */
 
 const facilitatorClient =
@@ -116,15 +154,12 @@ facilitatorClient.settle =
   ) => {
 
     console.log("");
-
     console.log(
       "=========================================="
     );
-
     console.log(
       "GO PLAUSIBLE SETTLEMENT REQUEST"
     );
-
     console.log(
       "=========================================="
     );
@@ -168,15 +203,12 @@ facilitatorClient.settle =
         );
 
       console.log("");
-
       console.log(
         "=========================================="
       );
-
       console.log(
         "GO PLAUSIBLE SETTLEMENT RESPONSE"
       );
-
       console.log(
         "=========================================="
       );
@@ -198,15 +230,12 @@ facilitatorClient.settle =
     } catch (error) {
 
       console.error("");
-
       console.error(
         "=========================================="
       );
-
       console.error(
         "GO PLAUSIBLE SETTLEMENT ERROR"
       );
-
       console.error(
         "=========================================="
       );
@@ -253,25 +282,15 @@ x402Server.register(
 );
 
 /* =====================================================
-   HONO
+   HONO APP
 ===================================================== */
 
 const app =
   new Hono();
 
 /* =====================================================
-   CORS
+   CORS CONFIGURATION
 ===================================================== */
-
-/*
- * IMPORTANT:
- *
- * The x402 browser client currently sends
- * access-control-expose-headers during preflight.
- *
- * Therefore it MUST be included in
- * Access-Control-Allow-Headers.
- */
 
 const ALLOWED_HEADERS = [
   "Content-Type",
@@ -299,8 +318,28 @@ app.use(
     next
   ) => {
 
+    const requestOrigin =
+      c.req.header(
+        "Origin"
+      );
+
+    const allowedOrigin =
+      requestOrigin &&
+      FRONTEND_ORIGINS.includes(
+        requestOrigin
+      )
+        ? requestOrigin
+        : null;
+
+    console.log(
+      "CORS Origin:",
+      requestOrigin || "(none)"
+    );
+
     /*
-     * PREFLIGHT
+     * ---------------------------------------------------
+     * PREFLIGHT REQUEST
+     * ---------------------------------------------------
      */
 
     if (
@@ -308,20 +347,52 @@ app.use(
       "OPTIONS"
     ) {
 
+      console.log(
+        "CORS preflight:",
+        allowedOrigin
+          ? "ALLOWED"
+          : "BLOCKED"
+      );
+
+      if (
+        !allowedOrigin
+      ) {
+
+        return new Response(
+          null,
+          {
+            status:
+              403,
+
+            headers: {
+              "Vary":
+                "Origin, Access-Control-Request-Headers",
+
+              "Content-Type":
+                "text/plain",
+            },
+          }
+        );
+      }
+
       return new Response(
         null,
         {
-          status: 204,
+          status:
+            204,
 
           headers: {
             "Access-Control-Allow-Origin":
-              FRONTEND_ORIGIN,
+              allowedOrigin,
 
             "Access-Control-Allow-Methods":
               "GET, POST, OPTIONS",
 
             "Access-Control-Allow-Headers":
               ALLOWED_HEADERS,
+
+            "Access-Control-Expose-Headers":
+              EXPOSED_HEADERS,
 
             "Access-Control-Max-Age":
               "86400",
@@ -334,54 +405,67 @@ app.use(
     }
 
     /*
+     * ---------------------------------------------------
      * NORMAL REQUEST
+     * ---------------------------------------------------
      */
 
     await next();
 
-    const headers =
-      new Headers(
-        c.res.headers
+    /*
+     * ---------------------------------------------------
+     * ADD CORS HEADERS
+     * ---------------------------------------------------
+     */
+
+    if (
+      allowedOrigin
+    ) {
+
+      const headers =
+        new Headers(
+          c.res.headers
+        );
+
+      headers.set(
+        "Access-Control-Allow-Origin",
+        allowedOrigin
       );
 
-    headers.set(
-      "Access-Control-Allow-Origin",
-      FRONTEND_ORIGIN
-    );
-
-    headers.set(
-      "Access-Control-Allow-Methods",
-      "GET, POST, OPTIONS"
-    );
-
-    headers.set(
-      "Access-Control-Allow-Headers",
-      ALLOWED_HEADERS
-    );
-
-    headers.set(
-      "Access-Control-Expose-Headers",
-      EXPOSED_HEADERS
-    );
-
-    headers.set(
-      "Vary",
-      "Origin, Access-Control-Request-Headers"
-    );
-
-    c.res =
-      new Response(
-        c.res.body,
-        {
-          status:
-            c.res.status,
-
-          statusText:
-            c.res.statusText,
-
-          headers,
-        }
+      headers.set(
+        "Access-Control-Allow-Methods",
+        "GET, POST, OPTIONS"
       );
+
+      headers.set(
+        "Access-Control-Allow-Headers",
+        ALLOWED_HEADERS
+      );
+
+      headers.set(
+        "Access-Control-Expose-Headers",
+        EXPOSED_HEADERS
+      );
+
+      headers.set(
+        "Vary",
+        "Origin, Access-Control-Request-Headers"
+      );
+
+      c.res =
+        new Response(
+          c.res.body,
+          {
+            status:
+              c.res.status,
+
+            statusText:
+              c.res.statusText,
+
+            headers,
+          }
+        );
+    }
   }
 );
 
@@ -442,7 +526,7 @@ app.use(
 
     if (
       c.req.method ===
-      "POST" &&
+        "POST" &&
       c.req.path.startsWith(
         "/api/x402/"
       )
@@ -452,6 +536,13 @@ app.use(
 
       console.log(
         "========== x402 REQUEST DEBUG =========="
+      );
+
+      console.log(
+        "Origin:",
+        c.req.header(
+          "Origin"
+        )
       );
 
       console.log(
@@ -540,41 +631,26 @@ app.use(
   paymentMiddleware(
     {
 
-      /* -------------------------------------------------
-         MARKETING STRATEGY
-      ------------------------------------------------- */
-
       "POST /api/x402/marketing":
         createPaymentConfig(
           "AI Marketing Strategy generation"
         ),
-
-      /* -------------------------------------------------
-         BUSINESS IDEAS
-      ------------------------------------------------- */
 
       "POST /api/x402/business":
         createPaymentConfig(
           "AI Business Ideas generation"
         ),
 
-      /* -------------------------------------------------
-         SOCIAL CONTENT
-      ------------------------------------------------- */
-
       "POST /api/x402/social":
         createPaymentConfig(
           "AI Social Content generation"
         ),
 
-      /* -------------------------------------------------
-         WEBSITE BLUEPRINT
-      ------------------------------------------------- */
-
       "POST /api/x402/website":
         createPaymentConfig(
           "AI Website Blueprint generation"
         ),
+
     },
 
     x402Server
@@ -672,15 +748,22 @@ async function generateAI(
         );
 
         const temporary =
-          message.includes("503") ||
-          message.includes("UNAVAILABLE") ||
-          message.includes("high demand") ||
-          message.includes("temporarily");
+          message.includes(
+            "503"
+          ) ||
+          message.includes(
+            "UNAVAILABLE"
+          ) ||
+          message.includes(
+            "high demand"
+          ) ||
+          message.includes(
+            "temporarily"
+          );
 
         if (
           !temporary
         ) {
-
           break;
         }
 
@@ -923,8 +1006,6 @@ product manager and venture analyst.
 
 Generate five realistic and high-potential
 business ideas based on the information below.
-Generate five realistic and high-potential
-business ideas based on the information below.
 
 INTEREST / INDUSTRY:
 ${interest}
@@ -936,8 +1017,10 @@ PROBLEM:
 ${problem}
 
 CONSTRAINTS:
-${constraints ||
-  "No specific constraints provided."}
+${
+  constraints ||
+  "No specific constraints provided."
+}
 
 For each idea provide:
 
@@ -1704,6 +1787,56 @@ app.get(
 );
 
 /* =====================================================
+   ROOT API INFORMATION
+===================================================== */
+
+app.get(
+  "/",
+  (c) => {
+
+    return c.json({
+      success:
+        true,
+
+      service:
+        "SkillPay AI x402 API",
+
+      status:
+        "online",
+
+      network:
+        "Algorand TestNet",
+
+      payment:
+        `${PRICE} USDC`,
+
+      facilitator:
+        FACILITATOR_URL,
+
+      health:
+        "/health",
+
+      endpoints: {
+        marketing:
+          "POST /api/x402/marketing",
+
+        business:
+          "POST /api/x402/business",
+
+        social:
+          "POST /api/x402/social",
+
+        website:
+          "POST /api/x402/website",
+
+        activity:
+          "GET /api/activity",
+      },
+    });
+  }
+);
+
+/* =====================================================
    ERROR HANDLER
 ===================================================== */
 
@@ -1794,7 +1927,27 @@ serve(
     );
 
     console.log(
+      "Allowed Frontend Origins:"
+    );
+
+    FRONTEND_ORIGINS.forEach(
+      (origin) => {
+        console.log(
+          `  - ${origin}`
+        );
+      }
+    );
+
+    console.log(
       "Routes:"
+    );
+
+    console.log(
+      "  GET  /"
+    );
+
+    console.log(
+      "  GET  /health"
     );
 
     console.log(
